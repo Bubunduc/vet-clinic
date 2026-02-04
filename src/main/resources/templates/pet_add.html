@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Добавить питомца</title>
+    <link href="/css/app.css" rel="stylesheet" type="text/css">
+</head>
+<body>
+<div th:replace="fragments/header :: header"></div>
+<h2>Регистрация питомца</h2>
+<form th:action="@{/pets/add}" method="post" enctype="multipart/form-data">
+    <div>
+        <label>Кличка питомца:</label><br>
+        <input type="text" name="name" required placeholder="Введите имя">
+    </div>
+    <br>
+    <div>
+        <label>Фотография (необязательно):</label><br>
+        <input type="file" name="file" accept="image/*">
+    </div>
+    <br>
+    <button type="submit">Добавить питомца</button>
+    <a href="/home">Отмена</a>
+</form>
+<div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>

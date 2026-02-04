@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Создание медицинской карты</title>
+    <link href="/css/app.css" rel="stylesheet" type="text/css">
+</head>
+<body>
+<div th:replace="fragments/header :: header"></div>
+<h2>Создание медицинской карты</h2>
+
+<form th:action="@{/medcard/add}" method="post">
+    <input type="hidden" name="appointmentId" th:value="${appointmentId}" />
+    <input type="hidden" name="petId" th:value="${pet.id}" />
+    <label>Питомец:</label>
+    <input type="text" th:value="${pet.name}" readonly>
+
+    <label>Фото питомца:</label>
+    <img th:src="${pet.photo}" alt="Фото питомца" style="width:150px;height:auto;"><br>
+
+    <label>Вид:</label>
+    <input type="text" name="type" required>
+
+    <label>Порода:</label>
+    <input type="text" name="breed" required>
+
+    <label>Вакцинация:</label>
+    <input type="text" name="vaccination">
+
+    <label>Заметки:</label>
+    <textarea name="notes" rows="3"></textarea>
+
+    <label>Дата последнего визита:</label>
+    <input type="date" name="lastVisit">
+
+    <button type="submit">Создать карту</button>
+</form>
+<div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>

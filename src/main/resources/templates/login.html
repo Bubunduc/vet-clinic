@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход</title>
+    <link href="/css/app.css" rel="stylesheet" type="text/css">
+</head>
+<body>
+<div th:replace="fragments/header :: header"></div>
+<h2>Вход</h2>
+<script>
+    async function checkEmail() {
+        const email = document.getElementById("email").value;
+        const resultSpan = document.getElementById("emailError");
+
+        if (!email.includes("@")) {
+            alert("Введите корректный email");
+            return false;
+        }
+
+        try {
+            const response = await fetch(`/check-email?email=${encodeURIComponent(email)}`);
+            const data = await response.json();
+            if (data.exists) {
+                resultSpan.textContent = "";
+                return true;
+            } else {
+                alert("Пользователя с таким email не существует");
+                return false;
+            }
+        } catch (e) {
+            alert("Ошибка проверки email", e);
+            return false;
+        }
+    }
+    async function handleSubmit(event) {
+        const emailOk = await checkEmail();
+        if (!emailOk) {
+            return;
+        }
+        form.submit();
+    }
+</script>
+<form th:action="@{/login}" method="post" onsubmit="handleSubmit(event)" >
+    <input type="email" name="mail" placeholder="Адрес почты">
+
+    <input type="password" name="password" placeholder="Пароль">
+    <button type="submit">Войти</button>
+</form>
+<div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>

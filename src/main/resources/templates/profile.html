@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <title>Vet Clinic Home</title>
+    <link href="/css/app.css" rel="stylesheet" type="text/css">
+</head>
+<body>
+<div th:replace="fragments/header :: header"></div>
+
+
+<div sec:authorize="isAuthenticated()">
+    <h1 th:text="'Имя: ' + ${user.firstName}"></h1>
+    <h1 th:text="'Фамилия: ' + ${user.lastName}"></h1>
+    <h1 th:text="'Отчество: ' + ${user.middleName}"></h1>
+</div>
+
+<div sec:authorize="hasRole('USER')">
+    <h1>Мои животные</h1>
+
+    <a th:href="@{/pets/add}" class="btn-add">Добавить питомца</a>
+
+    <table >
+        <thead>
+        <tr>
+            <th>Фото</th>
+            <th>Кличка</th>
+            <th>Медкарта</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="pet : ${pets}">
+            <td>
+                <img th:src="${pet.getPhoto()}" alt="Фото питомца" class="img-pet">
+            </td>
+
+            <td th:text="${pet.getName()}"></td>
+            <td>
+                <span th:if="${pet.getMedicalCard() != null}">
+                    <a th:href="@{/medcard/view/{petId}(petId=${pet.getId()})}">Медкарта</a>
+                </span>
+                <span th:if="${pet.getMedicalCard() == null}">
+                    Нет медкарты
+                </span>
+            </td>
+
+            <td>
+                <form th:action="@{/pets/delete/{id}(id=${pet.getId()})}" method="post" onsubmit="return confirm('Вы уверены?');">
+                    <button type="submit" class="btn-delete">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+</body>
+</html>

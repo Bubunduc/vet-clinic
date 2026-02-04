@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Кабинет врача</title>
+    <link href="/css/app.css" rel="stylesheet" type="text/css">
+</head>
+<body>
+<div th:replace="fragments/header :: header"></div>
+<h2>Мои записи</h2>
+
+<table>
+    <thead>
+    <tr>
+        <th>Дата</th>
+        <th>Питомец</th>
+        <th>Владелец</th>
+        <th>Причина</th>
+        <th>Медкарта</th>
+        <th>Действия</th> <!-- показываем всегда -->
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="appointment : ${appointments}"
+        th:class="${appointment.completed} ? 'completed'">
+
+        <td th:text="${#temporals.format(appointment.appointmentDate, 'dd.MM.yyyy HH:mm')}"></td>
+        <td th:text="${appointment.pet.name}"></td>
+        <td th:text="${appointment.owner.firstName + ' ' + appointment.owner.lastName}"></td>
+        <td th:text="${appointment.reason}"></td>
+
+        <td>
+            <div th:if="${appointment.pet.medicalCard == null}">
+                <form th:action="@{/medcard/add/{petId}/{appointmentId}(petId=${appointment.pet.id}, appointmentId=${appointment.id})}" method="get">
+                    <button type="submit">Создать карту</button>
+                </form>
+            </div>
+
+            <div th:if="${appointment.pet.medicalCard != null}">
+                <div th:if="${!appointment.completed}">
+                    <form th:action="@{/medcard/edit/{petId}/{appointmentId}(petId=${appointment.pet.id}, appointmentId=${appointment.id})}" method="get">
+                        <button type="submit">Осмотреть</button>
+                    </form>
+                </div>
+                <div th:if="${appointment.completed}">
+                    <form th:action="@{/medcard/view/{petId}(petId=${appointment.pet.id})}" method="get">
+                        <button type="submit">Открыть карту</button>
+                    </form>
+                </div>
+            </div>
+        </td>
+
+        <td>
+            <div th:if="${!appointment.completed}">
+                <form th:action="@{/appointment/vet/delete/{id}(id=${appointment.id})}" method="post"
+                      onsubmit="return confirm('Вы уверены, что хотите удалить запись?');">
+                    <button type="submit">Удалить</button>
+                </form>
+            </div>
+            <div th:if="${appointment.completed}" style="color: green; font-weight: bold;">
+                Осмотр пройден
+            </div>
+        </td>
+
+    </tr>
+    </tbody>
+</table>
+
+<div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>

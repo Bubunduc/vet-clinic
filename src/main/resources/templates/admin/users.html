@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Админ панель</title>
+    <meta charset="UTF-8">
+    <link href="/css/app.css" rel="stylesheet" type="text/css">
+</head>
+<body>
+<div th:replace="fragments/header :: header"></div>
+<h2>Админ панель - Пользователи</h2>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Email</th>
+        <th>Роль</th>
+        <th>Действия</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="user : ${users}">
+        <td th:text="${user.id}"></td>
+        <td th:text="${user.email}"></td>
+        <td th:text="${user.role.name}"></td>
+        <td>
+            <form th:action="@{/admin/delete/{id}(id=${user.id})}" method="post" onsubmit="return confirm('Вы уверены?');">
+                <button type="submit">Удалить</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<div class="add-form">
+    <h3>Добавить пользователя</h3>
+    <form th:action="@{/admin/add}" method="post" onsubmit="handleSubmit(event)">
+        <label for="lastName">Фамилия:</label>
+        <input type="text" id="lastName" name="lastName" required>
+
+        <label for="firstName">Имя:</label>
+        <input type="text" id="firstName" name="firstName" required>
+
+        <label for="middleName">Отчество:</label>
+        <input type="text" id="middleName" name="middleName" required>
+
+        <label>Email:</label>
+        <input type="email" id="email" name="email" required>
+
+        <label>Пароль:</label>
+        <input type="password" id="password" name="password" required>
+
+        <label>Роль:</label>
+        <select name="roleId" required>
+            <option th:each="role : ${roles}" th:value="${role.id}" th:text="${role.name}"></option>
+        </select>
+
+        <button type="submit">Добавить</button>
+    </form>
+</div>
+<div th:replace="fragments/footer :: footer"></div>
+<script>
+    async function checkEmail() {
+        const email = document.getElementById("email").value.trim();
+
+        if (!email.includes("@")) {
+            alert("Введите корректный email");
+            return false;
+        }
+
+        try {
+            const response = await fetch(`/check-email?email=${encodeURIComponent(email)}`);
+            const data = await response.json();
+
+            if (data.exists) {
+                alert("Пользователь с таким email уже существует");
+                return false;
+            }
+            return true;
+
+        } catch (e) {
+            alert("Ошибка проверки email");
+            console.error(e);
+            return false;
+        }
+    }
+
+    async function handleSubmit(event) {
+        event.preventDefault(); // предотвращаем стандартную отправку формы
+        const form = event.target;
+
+        const emailOk = await checkEmail();
+        if (!emailOk) return;
+
+        const password = document.getElementById("password").value.trim();
+        if (!password) {
+            alert("Введите пароль");
+            return;
+        }
+
+        form.submit();
+    }
+</script>
+
+</body>
+</html>

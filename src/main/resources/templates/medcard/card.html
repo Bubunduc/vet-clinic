@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Медицинская карта питомца</title>
+    <link href="/css/app.css" rel="stylesheet" type="text/css">
+</head>
+<body>
+<div th:replace="fragments/header :: header"></div>
+<h2>Медицинская карта питомца</h2>
+
+<div class="card">
+    <div class="field">
+        <label>Питомец:</label>
+        <span th:text="${card.pet.name}"></span>
+    </div>
+
+    <div class="field">
+        <label>Фото:</label>
+        <img th:src="${card.pet.photo}" alt="Фото питомца">
+    </div>
+
+    <div class="field">
+        <label>Вид:</label>
+        <span th:text="${card.type}"></span>
+    </div>
+
+    <div class="field">
+        <label>Порода:</label>
+        <span th:text="${card.breed}"></span>
+    </div>
+
+    <div class="field">
+        <label>Вакцинация:</label>
+        <span th:text="${card.vaccination}"></span>
+    </div>
+
+    <div class="field">
+        <label>Заметки:</label>
+        <span th:text="${card.notes}"></span>
+    </div>
+
+    <div class="field">
+        <label>Последний визит:</label>
+        <span th:text="${card.lastVisit}"></span>
+    </div>
+</div>
+<div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>

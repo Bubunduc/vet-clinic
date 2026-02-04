@@ -1,0 +1,29 @@
+<div th:fragment="header" xmlns:sec="http://www.w3.org/1999/xhtml">
+  <header>
+    <h1>Ветеринарная Клиника</h1>
+    <nav>
+      <a href="/">Главная</a>
+
+      <span sec:authorize="isAnonymous()">
+                <a href="/login">Вход</a> |
+                <a href="/register">Регистрация</a>
+            </span>
+
+      <span sec:authorize="isAuthenticated()">
+                <a href="/profile">Профиль</a> |
+                <a href="/logout">Выйти</a>
+            </span>
+
+      <span sec:authorize="hasRole('ADMIN')">
+                | <a href="admin/users">Панель Админа</a>
+      </span>
+        <span sec:authorize="hasRole('USER')">
+                | <a href="/appointment/user">Записаться к врачу</a>
+      </span>
+        </span>
+        <span sec:authorize="hasRole('VET')">
+                | <a href="/appointment/vet">Мои записи</a>
+      </span>
+    </nav>
+  </header>
+</div>

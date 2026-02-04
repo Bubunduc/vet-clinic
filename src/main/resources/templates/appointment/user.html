@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Мои записи</title>
+
+    <link href="/css/app.css" rel="stylesheet" type="text/css">
+</head>
+<body>
+<div th:replace="fragments/header :: header"></div>
+<h2>Мои записи</h2>
+
+<table>
+    <thead>
+    <tr>
+        <th>Дата</th>
+        <th>Питомец</th>
+        <th>Врач</th>
+        <th>Причина</th>
+        <th>Действия</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="appointment : ${appointments}">
+        <td th:text="${#temporals.format(appointment.appointmentDate, 'dd.MM.yyyy HH:mm')}"></td>
+        <td th:text="${appointment.pet.name}"></td>
+        <td th:text="${appointment.vet.firstName + ' ' + appointment.vet.lastName}"></td>
+        <td th:text="${appointment.reason}"></td>
+
+        <td>
+            <!-- Если запись завершена -->
+            <span th:if="${appointment.completed}" style="color: green; font-weight: bold;">
+            Осмотр пройден
+        </span>
+
+            <!-- Если запись ещё не завершена -->
+            <form th:if="${!appointment.completed}"
+                  th:action="@{/appointment/user/delete/{id}(id=${appointment.id})}" method="post">
+                <button type="submit">Отменить</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+
+</table>
+
+
+
+<div class="form-block">
+
+    <h3>Записаться на прием</h3>
+
+
+    <div th:if="${error}" class="error-box" th:text="${error}"></div>
+
+    <form th:action="@{/appointment/user/add}" method="post">
+
+        <label>Питомец:</label>
+        <select name="petId" required>
+            <option th:each="pet : ${pets}"
+                    th:value="${pet.id}"
+                    th:text="${pet.name}"
+                    th:selected="${pet.id == selectedPetId}">
+            </option>
+        </select>
+        <br><br>
+
+        <label>Врач:</label>
+        <select name="doctorId" required>
+            <option th:each="doctor : ${doctors}"
+                    th:value="${doctor.id}"
+                    th:text="${doctor.firstName + ' ' + doctor.lastName}"
+                    th:selected="${doctor.id == selectedDoctorId}">
+            </option>
+        </select>
+        <br><br>
+
+        <label>Дата и время:</label>
+        <input type="datetime-local"
+               name="dateTimeStr"
+               th:value="${selectedDateTime}"
+               th:attr="min=${now}"
+               required>
+        <br><br>
+
+        <label>Причина:</label>
+        <input type="text"
+               name="reason"
+               th:value="${selectedReason}"
+               required>
+        <br><br>
+
+
+        <p style="color: gray">
+            Если у питомца нет медицинской карты, она будет создана на приеме.
+        </p>
+
+        <button type="submit">Записаться</button>
+
+    </form>
+
+</div>
+<div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>
